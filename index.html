@@ -237,7 +237,6 @@
         <div class="w-10 h-1 rounded-full bg-[#d0d7de] dark:bg-[#30363d]"></div>
       </div>
 
-      <!-- Modal Header -->
       <div class="px-5 py-3.5 border-b border-[#d0d7de] dark:border-[#30363d] flex items-center justify-between">
         <h3 class="text-base font-bold">Start a Ban</h3>
         <button
@@ -248,19 +247,17 @@
         >✕</button>
       </div>
 
-      <!-- Modal Body -->
       <form id="formStartBan" onsubmit="handleStartBanSubmit(event)" class="p-5 overflow-y-auto overscroll-contain flex-1 space-y-4">
-        <!-- Choose from Saved or Add New (shown when user has saved templates) -->
-        <div id="startSavedPickerWrap" class="hidden">
+        <!-- Saved Bans Quick Picker -->
+        <div id="savedTemplatesSection" class="hidden">
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-medium text-[#656d76] dark:text-[#8b949e]">
-              Saved bans
-            </label>
-            <span class="text-[11px] text-[#656d76] dark:text-[#8b949e]">Tap to use · × to remove</span>
+            <label class="text-xs font-medium text-[#656d76] dark:text-[#8b949e]">Saved Bans</label>
+            <span class="text-[11px] text-[#656d76] dark:text-[#8b949e]">Tap to fill · ✕ to remove</span>
           </div>
-          <div id="startSavedPills" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-0.5"></div>
+          <div id="savedTemplatesList" class="flex flex-wrap gap-1.5"></div>
         </div>
 
+        <!-- Name of Ban -->
         <div>
           <label for="inputBanName" class="block text-xs font-medium text-[#656d76] dark:text-[#8b949e] mb-1.5">
             What are you banning?
@@ -270,16 +267,18 @@
             type="text"
             required
             maxlength="80"
-            placeholder="e.g., Sugar, Social Media, Smoking..."
+            placeholder="e.g. Sugar, Social Media, Late-Night Scrolling..."
             class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043]"
           />
         </div>
 
-        <!-- Duration Presets + Custom Days & Hours -->
+        <!-- Duration Presets + Hours & Days -->
         <div>
           <label class="block text-xs font-medium text-[#656d76] dark:text-[#8b949e] mb-1.5">
             Duration
           </label>
+          <input id="inputStartForever" type="hidden" value="false" />
+
           <div class="grid grid-cols-5 gap-1.5 mb-2.5">
             <button
               type="button"
@@ -313,7 +312,6 @@
             >Forever ∞</button>
           </div>
 
-          <input id="inputStartForever" type="hidden" value="false" />
           <div id="startCustomInputsRow" class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="inputStartDays" class="block text-[11px] text-[#656d76] dark:text-[#8b949e] mb-1">Days</label>
@@ -340,34 +338,34 @@
               />
             </div>
           </div>
+
           <p id="startForeverHint" class="hidden text-xs text-[#2ea043] font-medium mt-1.5">
-            Permanent ban — runs continuously until you cancel it.
+            Forever ∞ — runs continuously until you cancel it.
           </p>
         </div>
 
+        <!-- Why I Banned This -->
         <div>
           <label for="inputBanReason" class="block text-xs font-medium text-[#656d76] dark:text-[#8b949e] mb-1.5">
-            Why I Banned This <span class="opacity-60">(optional)</span>
+            Why I Banned This <span class="opacity-70">(optional)</span>
           </label>
           <textarea
             id="inputBanReason"
-            rows="3"
+            rows="2"
             maxlength="400"
-            placeholder="Write your reason so you remember why you started..."
+            placeholder="Write a quick reminder to stay strong when tempted..."
             class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043] resize-none"
           ></textarea>
         </div>
 
-        <!-- Explicit Option to Save New Ban for Future Reuse -->
-        <label id="saveTemplateCheckboxWrap" class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+        <!-- Save Template Checkbox -->
+        <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
           <input
             id="inputSaveAsTemplate"
             type="checkbox"
-            class="w-4 h-4 rounded border-[#d0d7de] dark:border-[#30363d] text-[#2ea043] accent-[#2ea043] cursor-pointer"
+            class="w-4 h-4 rounded border-[#d0d7de] dark:border-[#30363d] accent-[#2ea043]"
           />
-          <span class="text-xs text-[#656d76] dark:text-[#8b949e]">
-            Save to my saved list for future reuse
-          </span>
+          <span class="text-xs text-[#656d76] dark:text-[#8b949e]">Save to my saved list for future reuse</span>
         </label>
 
         <div class="pt-2 safe-bottom flex items-center justify-end gap-2.5">
@@ -386,15 +384,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: BAN DETAILS (CLICK-TO-OPEN FROM HOME)                        -->
+  <!-- MODAL 2: BAN DETAIL VIEW (STATS + 53-WEEK GITHUB GRAPH + ACTIONS)     -->
   <!-- ===================================================================== -->
   <div
     id="modalBanDetail"
-    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+    class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     onclick="if(event.target===this) closeBanDetailModal()"
   >
-    <div class="modal-sheet w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl border border-[#d0d7de] dark:border-[#30363d] bg-[#ffffff] dark:bg-[#161b22] shadow-2xl flex flex-col overflow-hidden">
-      <!-- Mobile Drag Handle -->
+    <div class="modal-sheet w-full sm:max-w-3xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl border border-[#d0d7de] dark:border-[#30363d] bg-[#ffffff] dark:bg-[#161b22] shadow-2xl flex flex-col overflow-hidden">
       <div class="sm:hidden flex justify-center pt-2.5">
         <div class="w-10 h-1 rounded-full bg-[#d0d7de] dark:bg-[#30363d]"></div>
       </div>
@@ -402,70 +399,71 @@
       <!-- Detail Header -->
       <div class="px-5 py-4 border-b border-[#d0d7de] dark:border-[#30363d] flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2 mb-1">
+          <div class="flex items-center gap-2 mb-1">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#2ea043]/15 text-[#2ea043]">
               <span class="w-1.5 h-1.5 rounded-full bg-[#2ea043]"></span>
               Active Ban
             </span>
             <span
               id="detailTotalDurationBadge"
-              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#f6f8fa] dark:bg-[#0d1117] border border-[#d0d7de] dark:border-[#30363d] text-[#656d76] dark:text-[#8b949e]"
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-[#d0d7de] dark:border-[#30363d] text-[#656d76] dark:text-[#8b949e]"
             >Total: 7d</span>
           </div>
-          <h3 id="detailBanName" class="text-lg sm:text-xl font-bold break-words leading-snug"></h3>
+          <h3 id="detailBanName" class="text-lg sm:text-xl font-bold tracking-tight break-words">Ban Name</h3>
         </div>
+
         <div class="flex items-center gap-1.5 shrink-0">
           <button
-            id="btnDetailSaveTemplate"
             type="button"
+            id="btnDetailSaveTemplate"
             onclick="toggleDetailBanSavedTemplate()"
-            class="w-9 h-9 rounded-xl flex items-center justify-center text-[#656d76] dark:text-[#8b949e] hover:bg-[#f6f8fa] dark:hover:bg-[#21262d] transition"
+            class="w-8 h-8 rounded-xl flex items-center justify-center text-[#656d76] dark:text-[#8b949e] hover:bg-[#f6f8fa] dark:hover:bg-[#21262d] transition"
             title="Save to reusable list"
-            aria-label="Save to reusable list"
           >
             <svg id="iconDetailBookmark" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
             </svg>
           </button>
+
           <button
             type="button"
             onclick="closeBanDetailModal()"
-            class="w-9 h-9 rounded-xl flex items-center justify-center text-[#656d76] dark:text-[#8b949e] hover:bg-[#f6f8fa] dark:hover:bg-[#21262d]"
+            class="w-8 h-8 rounded-xl flex items-center justify-center text-[#656d76] dark:text-[#8b949e] hover:bg-[#f6f8fa] dark:hover:bg-[#21262d]"
             aria-label="Close"
           >✕</button>
         </div>
       </div>
 
-      <input id="detailBanId" type="hidden" value="" />
-
-      <!-- Detail Scrollable Content -->
+      <!-- Detail Body -->
       <div class="p-5 overflow-y-auto overscroll-contain flex-1 space-y-4">
-        <!-- 4 Key Metrics Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <input id="detailBanId" type="hidden" value="" />
+
+        <!-- 4 Key Stat Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div class="p-3.5 rounded-2xl border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117]">
             <div class="text-[11px] font-medium text-[#656d76] dark:text-[#8b949e] mb-1">Passed Time</div>
-            <div id="detailPassedTime" class="font-mono text-sm font-bold text-[#2ea043] whitespace-nowrap">0d 00h 00m 00s</div>
+            <div id="detailPassedTime" class="font-mono text-sm sm:text-base font-bold text-[#2ea043] whitespace-nowrap">0d 00h 00m 00s</div>
           </div>
 
           <div class="p-3.5 rounded-2xl border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117]">
             <div class="text-[11px] font-medium text-[#656d76] dark:text-[#8b949e] mb-1">Remaining</div>
-            <div id="detailRemainingTime" class="text-sm font-bold whitespace-nowrap">—</div>
+            <div id="detailRemainingTime" class="text-sm sm:text-base font-bold whitespace-nowrap">7d left</div>
           </div>
 
           <div class="p-3.5 rounded-2xl border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117]">
             <div class="text-[11px] font-medium text-[#656d76] dark:text-[#8b949e] mb-1">Start Date</div>
-            <div id="detailStartDate" class="text-xs font-semibold whitespace-nowrap">—</div>
+            <div id="detailStartDate" class="text-xs sm:text-[13px] font-semibold whitespace-nowrap">—</div>
           </div>
 
           <div class="p-3.5 rounded-2xl border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117]">
             <div class="text-[11px] font-medium text-[#656d76] dark:text-[#8b949e] mb-1">End Date</div>
-            <div id="detailEndDate" class="text-xs font-semibold whitespace-nowrap">—</div>
+            <div id="detailEndDate" class="text-xs sm:text-[13px] font-semibold whitespace-nowrap">—</div>
           </div>
         </div>
 
         <!-- Progress Bar -->
         <div class="w-full h-2 rounded-full bg-[#e6ebf1] dark:bg-[#21262d] overflow-hidden">
-          <div id="detailProgressBar" class="h-full rounded-full bg-[#2ea043] transition-all duration-500" style="width: 0%"></div>
+          <div id="detailProgressBar" class="h-full rounded-full bg-[#2ea043] transition-all duration-300" style="width: 0%"></div>
         </div>
 
         <!-- Why I Banned This -->
@@ -480,18 +478,33 @@
         <div id="detailHeatmapContainer"></div>
       </div>
 
-      <!-- Detail Footer Actions: ONLY Cancel Ban and Update Ban -->
-      <div class="px-5 py-3.5 border-t border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] safe-bottom flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onclick="openCancelConfirmModal()"
-          class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition"
-        >Cancel Ban</button>
+      <!-- Detail Footer Actions: Cancel, Reset, and Update Ban -->
+      <div class="px-5 py-3.5 border-t border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] safe-bottom flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openCancelConfirmModal()"
+            class="px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold border border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition"
+          >Cancel</button>
+
+          <button
+            type="button"
+            onclick="openResetConfirmModal()"
+            class="px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-semibold border border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 inline-flex items-center gap-1.5 transition"
+            title="Restart ban timer from 0s"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
 
         <button
           type="button"
           onclick="openUpdateBanModal()"
-          class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#2ea043] hover:bg-[#2c974b] text-white shadow-sm transition"
+          class="px-4 sm:px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#2ea043] hover:bg-[#2c974b] text-white shadow-sm transition"
         >Update Ban</button>
       </div>
     </div>
@@ -531,7 +544,7 @@
           <label class="block text-xs font-medium text-[#656d76] dark:text-[#8b949e] mb-1.5">
             Quick Extend or Forever
           </label>
-          <div class="grid grid-cols-5 gap-1.5 mb-2.5">
+          <div class="grid grid-cols-5 gap-1.5 mb-3">
             <button
               type="button"
               onclick="extendUpdateDuration(0, 6)"
@@ -560,30 +573,61 @@
             >Forever ∞</button>
           </div>
 
-          <div id="updateCustomInputsRow" class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="inputUpdateDays" class="block text-[11px] text-[#656d76] dark:text-[#8b949e] mb-1">Total Days</label>
-              <input
-                id="inputUpdateDays"
-                type="number"
-                min="0"
-                max="36500"
-                value="7"
-                oninput="onUpdateDurationManualInput()"
-                class="w-full px-3 py-2 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043]"
-              />
+          <div id="updateCustomInputsRow" class="space-y-2.5">
+            <!-- Manual Add Days & Hours -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inputUpdateAddDays" class="block text-[11px] font-medium text-[#2ea043] mb-1">+ Add Days</label>
+                <input
+                  id="inputUpdateAddDays"
+                  type="number"
+                  min="0"
+                  max="36500"
+                  value="0"
+                  oninput="onUpdateAddManualInput()"
+                  class="w-full px-3 py-2 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043]"
+                />
+              </div>
+              <div>
+                <label for="inputUpdateAddHours" class="block text-[11px] font-medium text-[#2ea043] mb-1">+ Add Hours</label>
+                <input
+                  id="inputUpdateAddHours"
+                  type="number"
+                  min="0"
+                  max="87600"
+                  value="0"
+                  oninput="onUpdateAddManualInput()"
+                  class="w-full px-3 py-2 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043]"
+                />
+              </div>
             </div>
-            <div>
-              <label for="inputUpdateHours" class="block text-[11px] text-[#656d76] dark:text-[#8b949e] mb-1">Total Hours</label>
-              <input
-                id="inputUpdateHours"
-                type="number"
-                min="0"
-                max="87600"
-                value="0"
-                oninput="onUpdateDurationManualInput()"
-                class="w-full px-3 py-2 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043]"
-              />
+
+            <!-- Resulting Total Days & Hours -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="inputUpdateDays" class="block text-[11px] text-[#656d76] dark:text-[#8b949e] mb-1">Total Days</label>
+                <input
+                  id="inputUpdateDays"
+                  type="number"
+                  min="0"
+                  max="36500"
+                  value="7"
+                  oninput="onUpdateTotalManualInput()"
+                  class="w-full px-3 py-2 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043]"
+                />
+              </div>
+              <div>
+                <label for="inputUpdateHours" class="block text-[11px] text-[#656d76] dark:text-[#8b949e] mb-1">Total Hours</label>
+                <input
+                  id="inputUpdateHours"
+                  type="number"
+                  min="0"
+                  max="87600"
+                  value="0"
+                  oninput="onUpdateTotalManualInput()"
+                  class="w-full px-3 py-2 rounded-xl text-base sm:text-sm border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] focus:outline-none focus:border-[#2ea043]"
+                />
+              </div>
             </div>
           </div>
           <p id="updateForeverHint" class="hidden text-xs text-[#2ea043] font-medium mt-1.5">
@@ -604,16 +648,24 @@
           ></textarea>
         </div>
 
-        <div class="pt-2 safe-bottom flex items-center justify-end gap-2.5">
+        <div class="pt-2 safe-bottom flex items-center justify-between gap-2.5">
           <button
             type="button"
-            onclick="closeUpdateBanModal()"
-            class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-[#d0d7de] dark:border-[#30363d] hover:bg-[#f6f8fa] dark:hover:bg-[#21262d] transition"
-          >Back</button>
-          <button
-            type="submit"
-            class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#2ea043] hover:bg-[#2c974b] text-white shadow-sm transition"
-          >Save Update</button>
+            onclick="openResetConfirmModal()"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition"
+          >Reset Timer</button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="closeUpdateBanModal()"
+              class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-[#d0d7de] dark:border-[#30363d] hover:bg-[#f6f8fa] dark:hover:bg-[#21262d] transition"
+            >Back</button>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#2ea043] hover:bg-[#2c974b] text-white shadow-sm transition"
+            >Save Update</button>
+          </div>
         </div>
       </form>
     </div>
@@ -650,6 +702,41 @@
           onclick="confirmCancelBan()"
           class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition"
         >Yes, Cancel Ban</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4B: CONFIRM RESET BAN                                           -->
+  <!-- ===================================================================== -->
+  <div
+    id="modalResetConfirm"
+    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+    onclick="if(event.target===this) closeResetConfirmModal()"
+  >
+    <div class="modal-sheet w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl border border-[#d0d7de] dark:border-[#30363d] bg-[#ffffff] dark:bg-[#161b22] shadow-2xl p-5 safe-bottom space-y-4">
+      <div class="sm:hidden flex justify-center -mt-2">
+        <div class="w-10 h-1 rounded-full bg-[#d0d7de] dark:bg-[#30363d]"></div>
+      </div>
+
+      <div>
+        <h3 class="text-base font-bold mb-1">Reset this ban?</h3>
+        <p class="text-xs text-[#656d76] dark:text-[#8b949e] leading-relaxed">
+          <strong id="resetConfirmBanName" class="text-[#1f2328] dark:text-[#e6edf3]"></strong> will restart from <strong class="text-[#1f2328] dark:text-[#e6edf3]">0s</strong> right now with its full duration (<span id="resetConfirmDuration" class="font-semibold text-[#2ea043]"></span>).
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button
+          type="button"
+          onclick="closeResetConfirmModal()"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-[#d0d7de] dark:border-[#30363d] hover:bg-[#f6f8fa] dark:hover:bg-[#21262d] transition"
+        >Keep Going</button>
+        <button
+          type="button"
+          onclick="confirmResetBan()"
+          class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition"
+        >Yes, Reset Ban</button>
       </div>
     </div>
   </div>
@@ -894,49 +981,31 @@
     let confirmClearAchievementsTab = false;
     let confirmDeleteArchiveRawIndex = null;
     let selectedSavedTemplateId = '__new__';
+    let updateBaseTotalHours = 0;
 
     // -------------------------------------------------------------------------
-    // 2. THEME & UI FEEDBACK HELPERS
+    // 2. THEME & UI UTILITIES
     // -------------------------------------------------------------------------
     function applyTheme(theme) {
       const isDark = theme === 'dark';
-      const root = document.documentElement;
-      if (isDark) {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
-
+      document.documentElement.classList.toggle('dark', isDark);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
         metaTheme.setAttribute('content', isDark ? '#0d1117' : '#ffffff');
       }
-
-      try {
-        localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
-      } catch (e) {
-        // Ignore storage quota issues
-      }
-
-      // Re-render open heatmaps so single-grey squares adapt to light/dark theme
-      const detailModal = document.getElementById('modalBanDetail');
-      const detailBanId = document.getElementById('detailBanId')?.value;
-      if (detailModal && !detailModal.classList.contains('hidden') && detailBanId) {
-        const ban = (appState.bans || []).find((b) => b.id === detailBanId);
-        if (ban) {
-          document.getElementById('detailHeatmapContainer').innerHTML = renderGitHubHeatmapHTML(ban);
-        }
-      }
-
-      const achModal = document.getElementById('modalAchievements');
-      if (achModal && !achModal.classList.contains('hidden')) {
-        renderAchievementsModal();
-      }
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
     }
 
     function toggleTheme() {
       const isDark = document.documentElement.classList.contains('dark');
       applyTheme(isDark ? 'light' : 'dark');
+      const openDetailId = document.getElementById('detailBanId')?.value;
+      if (openDetailId && !document.getElementById('modalBanDetail').classList.contains('hidden')) {
+        openBanDetailModal(openDetailId);
+      }
+      if (!document.getElementById('modalAchievements').classList.contains('hidden')) {
+        renderAchievementsModal();
+      }
     }
 
     function showToast(message) {
@@ -947,11 +1016,11 @@
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         banner.classList.add('hidden');
-      }, 2800);
+      }, 3000);
     }
 
-    function escapeHtml(value) {
-      return String(value ?? '')
+    function escapeHtml(str) {
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -960,40 +1029,12 @@
     }
 
     // -------------------------------------------------------------------------
-    // 3. DATE, DURATION & BAN METRICS HELPERS
+    // 3. DURATION, DATE & METRICS FORMATTING
     // -------------------------------------------------------------------------
-    function toLocalDayKey(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatDateTimeSingleLine(isoString) {
-      if (!isoString) return 'Forever ∞';
-      const d = new Date(isoString);
-      if (Number.isNaN(d.getTime())) return '—';
-
-      const datePart = d.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
-      const timePart = d
-        .toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        })
-        .replace(/\s+(AM|PM)$/i, '\u00A0$1');
-
-      return `${datePart} · ${timePart}`;
-    }
-
     function getBanTotalHours(ban) {
       if (!ban || ban.isForever) return 0;
       if (typeof ban.durationHours === 'number' && ban.durationHours > 0) {
-        return ban.durationHours;
+        return Math.round(ban.durationHours);
       }
       if (typeof ban.durationDays === 'number' && ban.durationDays > 0) {
         return Math.round(ban.durationDays * 24);
@@ -1002,13 +1043,12 @@
         const diffMs = new Date(ban.targetEndDate).getTime() - new Date(ban.startDate).getTime();
         if (diffMs > 0) return Math.max(1, Math.round(diffMs / MS_PER_HOUR));
       }
-      return 0;
+      return 24;
     }
 
     function formatDurationSummary(totalHours, isForever) {
       if (isForever) return 'Forever ∞';
-      const hrs = Math.max(0, Math.round(Number(totalHours) || 0));
-      if (hrs === 0) return '0h';
+      const hrs = Math.max(1, Math.round(totalHours || 0));
       const d = Math.floor(hrs / 24);
       const h = hrs % 24;
       if (d > 0 && h > 0) return `${d}d ${h}h`;
@@ -1016,77 +1056,93 @@
       return `${h}h`;
     }
 
-    function formatPassedTime(elapsedMs) {
-      const totalSec = Math.max(0, Math.floor(elapsedMs / 1000));
-      const days = Math.floor(totalSec / 86400);
-      const hours = Math.floor((totalSec % 86400) / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-
-      const hh = String(hours).padStart(2, '0');
-      const mm = String(mins).padStart(2, '0');
-      const ss = String(secs).padStart(2, '0');
-      return `${days}d ${hh}h ${mm}m ${ss}s`;
+    function formatPassedTime(ms) {
+      const safeMs = Math.max(0, ms || 0);
+      const totalSec = Math.floor(safeMs / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
     }
 
     function formatRemainingTime(remMs, isForever) {
       if (isForever) return 'Forever ∞';
-      const safeMs = Math.max(0, remMs);
-      if (safeMs <= 0) return '0s left';
-
-      const totalSec = Math.ceil(safeMs / 1000);
+      if (remMs <= 0) return 'Completed';
+      const totalSec = Math.ceil(remMs / 1000);
       if (totalSec < 3600) {
         const m = Math.floor(totalSec / 60);
         const s = totalSec % 60;
         return `${m}m ${String(s).padStart(2, '0')}s left`;
       }
-
       const totalHours = Math.floor(totalSec / 3600);
-      if (totalHours < 24) {
-        const m = Math.floor((totalSec % 3600) / 60);
-        return `${totalHours}h ${String(m).padStart(2, '0')}m left`;
-      }
-
-      const days = Math.floor(totalHours / 24);
-      const hours = totalHours % 24;
-      return hours > 0 ? `${days}d ${hours}h left` : `${days}d left`;
+      const d = Math.floor(totalHours / 24);
+      const h = totalHours % 24;
+      if (d > 0 && h > 0) return `${d}d ${h}h left`;
+      if (d > 0) return `${d}d left`;
+      return `${h}h left`;
     }
 
-    function computeBanMetrics(ban, nowMs = Date.now()) {
+    function formatDateTimeSingleLine(isoString) {
+      if (!isoString) return '—';
+      const dt = new Date(isoString);
+      if (Number.isNaN(dt.getTime())) return '—';
+      const datePart = dt.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      const timePart = dt
+        .toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        })
+        .replace(/\s+(AM|PM)$/i, '\u00A0$1');
+      return `${datePart} · ${timePart}`;
+    }
+
+    function toLocalDayKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function computeBanMetrics(ban, nowMs) {
       const startMs = new Date(ban.startDate).getTime();
-      const safeStartMs = Number.isNaN(startMs) ? nowMs : startMs;
-      const elapsedMs = Math.max(0, nowMs - safeStartMs);
+      const elapsedMs = Math.max(0, nowMs - startMs);
       const days = Math.floor(elapsedMs / MS_PER_DAY);
-      const isForever = Boolean(ban.isForever || !ban.targetEndDate);
+      const isForever = Boolean(ban.isForever) || !ban.targetEndDate;
 
       if (isForever) {
-        // Gentle asymptotic visual progress for permanent bans
-        const cycleProgress = Math.min(100, ((elapsedMs % (30 * MS_PER_DAY)) / (30 * MS_PER_DAY)) * 100);
+        const cycleProgress = ((elapsedMs % (30 * MS_PER_DAY)) / (30 * MS_PER_DAY)) * 100;
         return {
+          startMs,
           elapsedMs,
           days,
           isForever: true,
           totalMs: 0,
           remMs: Infinity,
-          isFinished: false,
-          progressPct: Math.max(4, cycleProgress)
+          progressPct: Math.min(100, Math.max(4, cycleProgress)),
+          isFinished: false
         };
       }
 
       const endMs = new Date(ban.targetEndDate).getTime();
-      const totalMs = Math.max(1000, endMs - safeStartMs);
+      const totalMs = Math.max(1000, endMs - startMs);
       const remMs = Math.max(0, endMs - nowMs);
-      const isFinished = nowMs >= endMs;
-      const progressPct = isFinished ? 100 : Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
+      const progressPct = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
 
       return {
+        startMs,
         elapsedMs,
         days,
         isForever: false,
         totalMs,
         remMs,
-        isFinished,
-        progressPct
+        progressPct,
+        isFinished: nowMs >= endMs
       };
     }
 
@@ -1112,103 +1168,56 @@
       return new TextDecoder().decode(bytes);
     }
 
-    function normalizeBanRecord(raw) {
-      if (!raw || typeof raw !== 'object') return null;
-      const startDate = raw.startDate || new Date().toISOString();
-      const isForever = Boolean(raw.isForever);
-      let durationHours = Number(raw.durationHours);
-      if (!Number.isFinite(durationHours) || durationHours <= 0) {
-        if (typeof raw.durationDays === 'number' && raw.durationDays > 0) {
-          durationHours = Math.round(raw.durationDays * 24);
-        } else if (!isForever && raw.targetEndDate) {
-          const diff = new Date(raw.targetEndDate).getTime() - new Date(startDate).getTime();
-          durationHours = diff > 0 ? Math.max(1, Math.round(diff / MS_PER_HOUR)) : 168;
-        } else {
-          durationHours = isForever ? 0 : 168;
-        }
-      }
-
-      const targetEndDate = isForever
-        ? null
-        : raw.targetEndDate || new Date(new Date(startDate).getTime() + durationHours * MS_PER_HOUR).toISOString();
-
-      return {
-        ...raw,
-        id: raw.id || `ban_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        name: String(raw.name || 'Untitled Ban').trim(),
-        reason: String(raw.reason || '').trim(),
-        startDate,
-        durationHours: isForever ? 0 : durationHours,
-        isForever,
-        targetEndDate
-      };
-    }
-
-    function normalizeTemplateRecord(raw) {
-      if (!raw || typeof raw !== 'object') return null;
-      const isForever = Boolean(raw.isForever);
-      let durationHours = Number(raw.durationHours);
-      if (!Number.isFinite(durationHours) || durationHours <= 0) {
-        durationHours = isForever ? 0 : 168;
-      }
-      return {
-        id: raw.id || `tpl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        name: String(raw.name || '').trim(),
-        reason: String(raw.reason || '').trim(),
-        durationHours: isForever ? 0 : durationHours,
-        isForever
-      };
-    }
-
     function loadLocalState() {
       try {
         const rawData = localStorage.getItem(STORAGE_KEY_DATA);
         if (rawData) {
           const parsed = JSON.parse(rawData);
-          if (parsed && typeof parsed === 'object') {
-            appState = {
-              app: 'MyBans',
-              version: 2,
-              lastUpdated: parsed.lastUpdated || null,
-              lastSyncedAt: parsed.lastSyncedAt || null,
-              bans: Array.isArray(parsed.bans) ? parsed.bans.map(normalizeBanRecord).filter(Boolean) : [],
-              savedBans: Array.isArray(parsed.savedBans) ? parsed.savedBans.filter(Boolean) : [],
-              templates: Array.isArray(parsed.templates)
-                ? parsed.templates.map(normalizeTemplateRecord).filter((t) => t && t.name)
-                : []
-            };
-          }
+          appState = {
+            app: 'MyBans',
+            version: 2,
+            lastUpdated: parsed.lastUpdated || null,
+            lastSyncedAt: parsed.lastSyncedAt || null,
+            bans: Array.isArray(parsed.bans) ? parsed.bans : [],
+            savedBans: Array.isArray(parsed.savedBans) ? parsed.savedBans : [],
+            templates: Array.isArray(parsed.templates) ? parsed.templates : []
+          };
         }
-      } catch (e) {
-        console.warn('Could not load local MyBans data:', e);
+      } catch (err) {
+        console.warn('Failed to parse local MyBans data:', err);
       }
 
       try {
         const rawGh = localStorage.getItem(STORAGE_KEY_GH);
         if (rawGh) {
           const parsedGh = JSON.parse(rawGh);
-          if (parsedGh && typeof parsedGh === 'object') {
-            githubConfig = {
-              owner: (parsedGh.owner || DEFAULT_GH_OWNER).trim(),
-              repo: (parsedGh.repo || DEFAULT_GH_REPO).trim(),
-              path: (parsedGh.path || DEFAULT_GH_PATH).trim(),
-              branch: (parsedGh.branch || DEFAULT_GH_BRANCH).trim(),
-              token: (parsedGh.token || '').trim(),
-              sha: parsedGh.sha || null
-            };
-          }
+          githubConfig = {
+            owner: (parsedGh.owner || DEFAULT_GH_OWNER).trim() || DEFAULT_GH_OWNER,
+            repo: (parsedGh.repo || DEFAULT_GH_REPO).trim() || DEFAULT_GH_REPO,
+            path: (parsedGh.path || DEFAULT_GH_PATH).trim() || DEFAULT_GH_PATH,
+            branch: (parsedGh.branch || DEFAULT_GH_BRANCH).trim() || DEFAULT_GH_BRANCH,
+            token: (parsedGh.token || '').trim(),
+            sha: parsedGh.sha || null
+          };
         }
-      } catch (e) {
-        console.warn('Could not load GitHub config:', e);
+      } catch (err) {
+        console.warn('Failed to parse GitHub config:', err);
       }
     }
 
     function saveLocalState() {
       try {
         localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Failed to save local MyBans state:', err);
+      }
+    }
+
+    function saveGithubConfig() {
+      try {
         localStorage.setItem(STORAGE_KEY_GH, JSON.stringify(githubConfig));
-      } catch (e) {
-        console.warn('Could not persist local state:', e);
+      } catch (err) {
+        console.warn('Failed to save GitHub config:', err);
       }
     }
 
@@ -1217,21 +1226,18 @@
       const label = document.getElementById('syncStatusLabel');
       if (!dot || !label) return;
 
-      if (!githubConfig.token) {
-        dot.className = 'w-2 h-2 rounded-full bg-[#656d76] dark:bg-[#8b949e]';
-        label.textContent = customLabel || 'Local JSON';
-        return;
-      }
-
       if (state === 'syncing') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
         label.textContent = customLabel || 'Syncing...';
+      } else if (state === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-[#2ea043]';
+        label.textContent = customLabel || 'Synced';
       } else if (state === 'error') {
         dot.className = 'w-2 h-2 rounded-full bg-rose-500';
         label.textContent = customLabel || 'Sync Error';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-[#2ea043]';
-        label.textContent = customLabel || 'GitHub Synced';
+        dot.className = 'w-2 h-2 rounded-full bg-[#656d76] dark:bg-[#8b949e]';
+        label.textContent = customLabel || 'Local JSON';
       }
     }
 
@@ -1241,14 +1247,14 @@
       } else if (hasUnsyncedLocalChanges) {
         setSyncState('syncing', 'Pending Sync');
       } else {
-        setSyncState('synced', 'GitHub Synced');
+        setSyncState('synced', 'Synced');
       }
     }
 
-    function setGhFeedback(message, isError = false) {
+    function setGhFeedback(msg, isError) {
       const el = document.getElementById('ghFeedbackText');
       if (!el) return;
-      el.textContent = message || '';
+      el.textContent = msg || '';
       el.className = isError
         ? 'text-xs text-rose-500 min-h-[18px]'
         : 'text-xs text-[#2ea043] min-h-[18px]';
@@ -1260,12 +1266,7 @@
       document.getElementById('ghPath').value = githubConfig.path || DEFAULT_GH_PATH;
       document.getElementById('ghBranch').value = githubConfig.branch || DEFAULT_GH_BRANCH;
       document.getElementById('ghToken').value = githubConfig.token || '';
-      setGhFeedback(
-        githubConfig.token
-          ? `Connected to ${githubConfig.owner}/${githubConfig.repo} (${githubConfig.branch})`
-          : '',
-        false
-      );
+      setGhFeedback('', false);
       document.getElementById('modalGithub').classList.remove('hidden');
     }
 
@@ -1273,7 +1274,28 @@
       document.getElementById('modalGithub').classList.add('hidden');
     }
 
-    async function disconnectGithub() {
+    async function handleGithubFormSubmit(event) {
+      event.preventDefault();
+      githubConfig.owner = document.getElementById('ghOwner').value.trim() || DEFAULT_GH_OWNER;
+      githubConfig.repo = document.getElementById('ghRepo').value.trim() || DEFAULT_GH_REPO;
+      githubConfig.path = document.getElementById('ghPath').value.trim() || DEFAULT_GH_PATH;
+      githubConfig.branch = document.getElementById('ghBranch').value.trim() || DEFAULT_GH_BRANCH;
+      githubConfig.token = document.getElementById('ghToken').value.trim();
+
+      if (!githubConfig.token) {
+        setGhFeedback('Please enter your GitHub Personal Access Token.', true);
+        return;
+      }
+
+      saveGithubConfig();
+      setGhFeedback('Connecting & syncing with GitHub...', false);
+      const ok = await syncWithGithub(true);
+      if (ok) {
+        setTimeout(() => closeGithubModal(), 500);
+      }
+    }
+
+    function disconnectGithub() {
       githubConfig = {
         owner: DEFAULT_GH_OWNER,
         repo: DEFAULT_GH_REPO,
@@ -1282,99 +1304,79 @@
         token: '',
         sha: null
       };
-      hasUnsyncedLocalChanges = false;
-      saveLocalState();
-      updateSyncStatusUI();
+      saveGithubConfig();
       document.getElementById('ghOwner').value = DEFAULT_GH_OWNER;
       document.getElementById('ghRepo').value = DEFAULT_GH_REPO;
       document.getElementById('ghPath').value = DEFAULT_GH_PATH;
       document.getElementById('ghBranch').value = DEFAULT_GH_BRANCH;
       document.getElementById('ghToken').value = '';
-      setGhFeedback('Disconnected from GitHub.', false);
-      showToast('Disconnected GitHub sync');
+      updateSyncStatusUI();
+      setGhFeedback('Disconnected. Using local browser storage.', false);
+      showToast('Disconnected from GitHub');
     }
 
-    async function handleGithubFormSubmit(event) {
-      event.preventDefault();
-      const owner = document.getElementById('ghOwner').value.trim() || DEFAULT_GH_OWNER;
-      const repo = document.getElementById('ghRepo').value.trim() || DEFAULT_GH_REPO;
-      const path = document.getElementById('ghPath').value.trim() || DEFAULT_GH_PATH;
-      const branch = document.getElementById('ghBranch').value.trim() || DEFAULT_GH_BRANCH;
-      const token = document.getElementById('ghToken').value.trim();
-
-      if (!token) {
-        setGhFeedback('Please enter your GitHub Personal Access Token.', true);
-        return;
-      }
-
-      const repoChanged =
-        githubConfig.owner !== owner ||
-        githubConfig.repo !== repo ||
-        githubConfig.path !== path ||
-        githubConfig.branch !== branch;
-
-      githubConfig = {
-        owner,
-        repo,
-        path,
-        branch,
-        token,
-        sha: repoChanged ? null : githubConfig.sha
-      };
-
-      saveLocalState();
-      setGhFeedback('Connecting & syncing with GitHub...', false);
-      const ok = await syncWithGithub(true);
-      if (ok) {
-        setGhFeedback(`Synced with ${owner}/${repo} (${githubConfig.branch})`, false);
-        setTimeout(() => closeGithubModal(), 650);
-      }
-    }
-
-    async function fetchGithubFileOnBranch(branchName) {
+    async function fetchRemoteJsonFile(branchName) {
       const encodedPath = githubConfig.path
         .split('/')
         .map((seg) => encodeURIComponent(seg))
         .join('/');
-      const url = `https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(
-        githubConfig.repo
-      )}/contents/${encodedPath}?ref=${encodeURIComponent(branchName)}&_t=${Date.now()}`;
+      const url = `https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(githubConfig.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branchName)}&_t=${Date.now()}`;
 
       const res = await fetch(url, {
-        method: 'GET',
         headers: {
           Authorization: `Bearer ${githubConfig.token}`,
           Accept: 'application/vnd.github+json'
         }
       });
-      return res;
+
+      if (res.status === 404) {
+        return { notFound: true };
+      }
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `GitHub HTTP ${res.status}`);
+      }
+
+      const fileMeta = await res.json();
+      const rawText = base64ToUtf8(fileMeta.content || '');
+      const parsed = rawText.trim() ? JSON.parse(rawText) : {};
+      return {
+        notFound: false,
+        sha: fileMeta.sha,
+        data: {
+          app: 'MyBans',
+          version: 2,
+          lastUpdated: parsed.lastUpdated || null,
+          bans: Array.isArray(parsed.bans) ? parsed.bans : [],
+          savedBans: Array.isArray(parsed.savedBans) ? parsed.savedBans : [],
+          templates: Array.isArray(parsed.templates) ? parsed.templates : []
+        }
+      };
     }
 
-    async function pushGithubFile(shaToUse) {
+    async function pushRemoteJsonFile(payloadObj, existingSha) {
       const encodedPath = githubConfig.path
         .split('/')
         .map((seg) => encodeURIComponent(seg))
         .join('/');
-      const url = `https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(
-        githubConfig.repo
-      )}/contents/${encodedPath}`;
+      const url = `https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(githubConfig.repo)}/contents/${encodedPath}`;
 
-      const payloadObj = {
+      const cleanPayload = {
         app: 'MyBans',
         version: 2,
-        lastUpdated: appState.lastUpdated || new Date().toISOString(),
-        bans: appState.bans || [],
-        savedBans: appState.savedBans || [],
-        templates: appState.templates || []
+        lastUpdated: payloadObj.lastUpdated || new Date().toISOString(),
+        bans: Array.isArray(payloadObj.bans) ? payloadObj.bans : [],
+        savedBans: Array.isArray(payloadObj.savedBans) ? payloadObj.savedBans : [],
+        templates: Array.isArray(payloadObj.templates) ? payloadObj.templates : []
       };
 
       const body = {
-        message: `Update ${githubConfig.path} via MyBans`,
-        content: utf8ToBase64(JSON.stringify(payloadObj, null, 2)),
+        message: `Sync MyBans (${new Date().toISOString()})`,
+        content: utf8ToBase64(JSON.stringify(cleanPayload, null, 2)),
         branch: githubConfig.branch
       };
-      if (shaToUse) {
-        body.sha = shaToUse;
+      if (existingSha) {
+        body.sha = existingSha;
       }
 
       const res = await fetch(url, {
@@ -1388,154 +1390,170 @@
       });
 
       if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || `GitHub write failed (${res.status})`);
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `GitHub Push HTTP ${res.status}`);
       }
 
-      const data = await res.json();
-      if (data && data.content && data.content.sha) {
-        githubConfig.sha = data.content.sha;
-      }
+      const result = await res.json();
+      return result.content && result.content.sha ? result.content.sha : existingSha;
     }
 
-    function mergeStateCollections(local, remote) {
+    function mergeRemoteAndLocalState(local, remote) {
+      const localHasData =
+        (local.bans && local.bans.length > 0) ||
+        (local.savedBans && local.savedBans.length > 0) ||
+        (local.templates && local.templates.length > 0);
+
+      // Fresh device with no prior sync adopts remote data cleanly
+      if (!local.lastSyncedAt && !localHasData) {
+        return {
+          merged: {
+            app: 'MyBans',
+            version: 2,
+            lastUpdated: remote.lastUpdated || new Date().toISOString(),
+            lastSyncedAt: new Date().toISOString(),
+            bans: remote.bans,
+            savedBans: remote.savedBans,
+            templates: remote.templates
+          },
+          needsPush: false
+        };
+      }
+
+      const localTs = local.lastUpdated ? new Date(local.lastUpdated).getTime() : 0;
+      const remoteTs = remote.lastUpdated ? new Date(remote.lastUpdated).getTime() : 0;
+
+      // If local was explicitly updated more recently than remote (e.g., deletion, clear, reset, or offline edit)
+      if (hasUnsyncedLocalChanges && localTs >= remoteTs) {
+        return {
+          merged: {
+            ...local,
+            lastSyncedAt: new Date().toISOString()
+          },
+          needsPush: true
+        };
+      }
+
+      // If remote is newer than local, adopt remote (while keeping any offline-created bans if local had unsynced changes)
+      if (remoteTs > localTs) {
+        if (!hasUnsyncedLocalChanges) {
+          return {
+            merged: {
+              app: 'MyBans',
+              version: 2,
+              lastUpdated: remote.lastUpdated,
+              lastSyncedAt: new Date().toISOString(),
+              bans: remote.bans,
+              savedBans: remote.savedBans,
+              templates: remote.templates
+            },
+            needsPush: false
+          };
+        }
+      }
+
+      // Otherwise merge active bans, archived bans, and templates by ID/name
       const banMap = new Map();
-      (remote.bans || []).forEach((b) => {
-        const norm = normalizeBanRecord(b);
-        if (norm) banMap.set(norm.id, norm);
-      });
+      (remote.bans || []).forEach((b) => banMap.set(b.id, b));
       (local.bans || []).forEach((b) => {
-        const norm = normalizeBanRecord(b);
-        if (norm) banMap.set(norm.id, norm);
+        if (!banMap.has(b.id) || localTs >= remoteTs) {
+          banMap.set(b.id, b);
+        }
       });
 
       const savedMap = new Map();
-      (remote.savedBans || []).forEach((s, i) => {
-        if (s) savedMap.set(s.id || `r_${i}_${s.name}`, s);
-      });
+      (remote.savedBans || []).forEach((s, i) => savedMap.set(s.id || `r_${i}`, s));
       (local.savedBans || []).forEach((s, i) => {
-        if (s) savedMap.set(s.id || `l_${i}_${s.name}`, s);
+        const key = s.id || `l_${i}`;
+        if (!savedMap.has(key)) savedMap.set(key, s);
       });
 
       const tplMap = new Map();
-      (remote.templates || []).forEach((t) => {
-        const norm = normalizeTemplateRecord(t);
-        if (norm && norm.name) tplMap.set(norm.id, norm);
-      });
+      (remote.templates || []).forEach((t) => tplMap.set(t.name.toLowerCase(), t));
       (local.templates || []).forEach((t) => {
-        const norm = normalizeTemplateRecord(t);
-        if (norm && norm.name) tplMap.set(norm.id, norm);
+        if (!tplMap.has(t.name.toLowerCase())) tplMap.set(t.name.toLowerCase(), t);
       });
 
+      const mergedBans = Array.from(banMap.values());
+      const mergedSaved = Array.from(savedMap.values());
+      const mergedTemplates = Array.from(tplMap.values());
+
+      const changedFromRemote =
+        JSON.stringify({ b: mergedBans, s: mergedSaved, t: mergedTemplates }) !==
+        JSON.stringify({ b: remote.bans, s: remote.savedBans, t: remote.templates });
+
       return {
-        bans: Array.from(banMap.values()),
-        savedBans: Array.from(savedMap.values()),
-        templates: Array.from(tplMap.values())
+        merged: {
+          app: 'MyBans',
+          version: 2,
+          lastUpdated: changedFromRemote ? new Date().toISOString() : remote.lastUpdated || new Date().toISOString(),
+          lastSyncedAt: new Date().toISOString(),
+          bans: mergedBans,
+          savedBans: mergedSaved,
+          templates: mergedTemplates
+        },
+        needsPush: changedFromRemote
       };
     }
 
-    async function syncWithGithub(isManual = false) {
+    async function syncWithGithub(isManualTrigger) {
       if (!githubConfig.token || isSyncInProgress) return false;
       isSyncInProgress = true;
       setSyncState('syncing', 'Syncing...');
 
       try {
-        let res = await fetchGithubFileOnBranch(githubConfig.branch);
+        let remoteResult = await fetchRemoteJsonFile(githubConfig.branch);
 
-        // Auto-detect master vs main if file wasn't found on the configured branch
-        if (res.status === 404 && (githubConfig.branch === 'main' || githubConfig.branch === 'master')) {
-          const altBranch = githubConfig.branch === 'main' ? 'master' : 'main';
-          const altRes = await fetchGithubFileOnBranch(altBranch);
-          if (altRes.ok) {
+        // Auto-fallback between master and main if file wasn't found on first setup
+        if (remoteResult.notFound && !githubConfig.sha) {
+          const altBranch = githubConfig.branch === 'master' ? 'main' : 'master';
+          const altResult = await fetchRemoteJsonFile(altBranch).catch(() => ({ notFound: true }));
+          if (!altResult.notFound) {
             githubConfig.branch = altBranch;
             const branchInput = document.getElementById('ghBranch');
             if (branchInput) branchInput.value = altBranch;
-            res = altRes;
+            remoteResult = altResult;
           }
         }
 
-        if (res.status === 404) {
-          // File does not exist yet in repo -> create it with current local state
+        if (remoteResult.notFound) {
           if (!appState.lastUpdated) {
             appState.lastUpdated = new Date().toISOString();
           }
-          await pushGithubFile(null);
-          hasUnsyncedLocalChanges = false;
           appState.lastSyncedAt = new Date().toISOString();
-          saveLocalState();
-          setSyncState('synced', 'GitHub Synced');
-          if (isManual) showToast('Created & synced mybans.json on GitHub');
-          return true;
-        }
-
-        if (!res.ok) {
-          const errJson = await res.json().catch(() => ({}));
-          throw new Error(errJson.message || `GitHub error (${res.status})`);
-        }
-
-        const fileMeta = await res.json();
-        const remoteSha = fileMeta.sha || null;
-        const decodedText = base64ToUtf8(fileMeta.content || '');
-        const remoteJson = decodedText ? JSON.parse(decodedText) : {};
-
-        const remoteState = {
-          lastUpdated: remoteJson.lastUpdated || null,
-          bans: Array.isArray(remoteJson.bans) ? remoteJson.bans.map(normalizeBanRecord).filter(Boolean) : [],
-          savedBans: Array.isArray(remoteJson.savedBans) ? remoteJson.savedBans.filter(Boolean) : [],
-          templates: Array.isArray(remoteJson.templates)
-            ? remoteJson.templates.map(normalizeTemplateRecord).filter((t) => t && t.name)
-            : []
-        };
-
-        const localIsEmpty =
-          appState.bans.length === 0 && appState.savedBans.length === 0 && appState.templates.length === 0;
-        const remoteHasData =
-          remoteState.bans.length > 0 || remoteState.savedBans.length > 0 || remoteState.templates.length > 0;
-
-        if (!hasUnsyncedLocalChanges || (localIsEmpty && remoteHasData && !appState.lastSyncedAt)) {
-          // Pull remote state directly (safe on second devices and routine refreshes)
-          appState.bans = remoteState.bans;
-          appState.savedBans = remoteState.savedBans;
-          appState.templates = remoteState.templates;
-          appState.lastUpdated = remoteState.lastUpdated || new Date().toISOString();
-          githubConfig.sha = remoteSha;
+          const newSha = await pushRemoteJsonFile(appState, null);
+          githubConfig.sha = newSha;
           hasUnsyncedLocalChanges = false;
-          appState.lastSyncedAt = new Date().toISOString();
           saveLocalState();
-          renderHomeBans();
-          updateAchievementsBadge();
-          setSyncState('synced', 'GitHub Synced');
-          if (isManual) showToast('Synced from GitHub');
-          return true;
+          saveGithubConfig();
+        } else {
+          const { merged, needsPush } = mergeRemoteAndLocalState(appState, remoteResult.data);
+          appState = merged;
+          if (needsPush) {
+            const newSha = await pushRemoteJsonFile(appState, remoteResult.sha);
+            githubConfig.sha = newSha;
+          } else {
+            githubConfig.sha = remoteResult.sha;
+          }
+          hasUnsyncedLocalChanges = false;
+          saveLocalState();
+          saveGithubConfig();
         }
 
-        // Local has pending changes: check if remote changed since our last sync
-        const remoteUpdatedMs = remoteState.lastUpdated ? new Date(remoteState.lastUpdated).getTime() : 0;
-        const lastSyncedMs = appState.lastSyncedAt ? new Date(appState.lastSyncedAt).getTime() : 0;
-
-        if (remoteUpdatedMs > lastSyncedMs && lastSyncedMs > 0) {
-          const merged = mergeStateCollections(appState, remoteState);
-          appState.bans = merged.bans;
-          appState.savedBans = merged.savedBans;
-          appState.templates = merged.templates;
-          appState.lastUpdated = new Date().toISOString();
-        }
-
-        await pushGithubFile(remoteSha);
-        hasUnsyncedLocalChanges = false;
-        appState.lastSyncedAt = new Date().toISOString();
-        saveLocalState();
         renderHomeBans();
         updateAchievementsBadge();
-        setSyncState('synced', 'GitHub Synced');
-        if (isManual) showToast('Saved & synced to GitHub');
+        setSyncState('synced', 'Synced');
+        if (isManualTrigger) {
+          setGhFeedback(`Synced with ${githubConfig.owner}/${githubConfig.repo} (${githubConfig.branch})`, false);
+          showToast('Synced with GitHub');
+        }
         return true;
       } catch (err) {
-        console.error('GitHub sync error:', err);
+        console.error('GitHub sync failed:', err);
         setSyncState('error', 'Sync Error');
-        if (isManual) {
-          setGhFeedback(err.message || 'Could not sync with GitHub.', true);
-          showToast('GitHub sync failed — saved locally');
+        if (isManualTrigger) {
+          setGhFeedback(err.message || 'GitHub sync failed', true);
+          showToast(`Sync error: ${err.message}`);
         }
         return false;
       } finally {
@@ -1549,24 +1567,24 @@
       saveLocalState();
       renderHomeBans();
       updateAchievementsBadge();
-      updateSyncStatusUI();
 
       if (githubConfig.token) {
         await syncWithGithub(false);
+      } else {
+        updateSyncStatusUI();
       }
     }
 
     // -------------------------------------------------------------------------
-    // 5. START A BAN MODAL + SAVED BAN TEMPLATES
+    // 5. START BAN MODAL & SAVED BANS PICKER
     // -------------------------------------------------------------------------
     function openStartBanModal() {
       selectedSavedTemplateId = '__new__';
       document.getElementById('inputBanName').value = '';
       document.getElementById('inputBanReason').value = '';
       document.getElementById('inputSaveAsTemplate').checked = false;
-      document.getElementById('saveTemplateCheckboxWrap').classList.remove('hidden');
       selectStartPreset(7, 0, false);
-      renderStartSavedPicker();
+      renderSavedTemplatesPicker();
       document.getElementById('modalStartBan').classList.remove('hidden');
     }
 
@@ -1574,109 +1592,274 @@
       document.getElementById('modalStartBan').classList.add('hidden');
     }
 
-    function renderStartSavedPicker() {
-      const wrap = document.getElementById('startSavedPickerWrap');
-      const pillsEl = document.getElementById('startSavedPills');
+    function renderSavedTemplatesPicker() {
+      const section = document.getElementById('savedTemplatesSection');
+      const listEl = document.getElementById('savedTemplatesList');
       const templates = Array.isArray(appState.templates) ? appState.templates : [];
 
       if (templates.length === 0) {
-        wrap.classList.add('hidden');
-        pillsEl.innerHTML = '';
+        section.classList.add('hidden');
+        listEl.innerHTML = '';
         return;
       }
 
-      wrap.classList.remove('hidden');
-      const newIsActive = selectedSavedTemplateId === '__new__';
-      const newPillHTML = `
+      section.classList.remove('hidden');
+      const newPillActive = selectedSavedTemplateId === '__new__';
+
+      const newPill = `
         <button
           type="button"
           onclick="selectSavedTemplate('__new__')"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
-            newIsActive
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            newPillActive
               ? 'border-[#2ea043] bg-[#2ea043]/15 text-[#2ea043]'
-              : 'border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] text-[#656d76] dark:text-[#8b949e] hover:border-[#2ea043]'
+              : 'border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] text-[#656d76] dark:text-[#8b949e]'
           }"
         >+ New</button>
       `;
 
-      const templatePillsHTML = templates
+      const templatePills = templates
         .map((tpl) => {
           const isSelected = selectedSavedTemplateId === tpl.id;
-          const durLabel = formatDurationSummary(tpl.durationHours, tpl.isForever);
+          const durText = formatDurationSummary(tpl.durationHours, tpl.isForever);
           return `
-            <div
-              class="inline-flex items-center rounded-xl border text-xs font-medium transition overflow-hidden ${
-                isSelected
-                  ? 'border-[#2ea043] bg-[#2ea043]/15 text-[#2ea043]'
-                  : 'border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] text-[#1f2328] dark:text-[#e6edf3]'
-              }"
-            >
+            <div class="inline-flex items-center rounded-xl border text-xs font-medium overflow-hidden transition ${
+              isSelected
+                ? 'border-[#2ea043] bg-[#2ea043]/15 text-[#2ea043]'
+                : 'border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117]'
+            }">
               <button
                 type="button"
                 onclick="selectSavedTemplate('${tpl.id}')"
-                class="pl-2.5 pr-1.5 py-1.5 flex items-center gap-1.5 text-left"
+                class="pl-3 pr-2 py-1.5 flex items-center gap-1.5 text-left"
               >
-                <span class="truncate max-w-[140px] font-semibold">${escapeHtml(tpl.name)}</span>
-                <span class="text-[10px] opacity-75">(${escapeHtml(durLabel)})</span>
+                <span class="font-semibold">${escapeHtml(tpl.name)}</span>
+                <span class="text-[10px] opacity-75">(${escapeHtml(durText)})</span>
               </button>
               <button
                 type="button"
-                onclick="removeSavedTemplate('${tpl.id}', event)"
-                class="px-2 py-1.5 text-[11px] opacity-60 hover:opacity-100 hover:text-rose-500 transition"
-                title="Remove saved ban"
-                aria-label="Remove saved ban"
+                onclick="deleteSavedTemplate('${tpl.id}', event)"
+                class="pr-2.5 pl-1 py-1.5 text-[#656d76] dark:text-[#8b949e] hover:text-rose-500 transition"
+                title="Remove from saved bans"
               >✕</button>
             </div>
           `;
         })
         .join('');
 
-      pillsEl.innerHTML = newPillHTML + templatePillsHTML;
+      listEl.innerHTML = newPill + templatePills;
     }
 
-    function selectSavedTemplate(templateId) {
-      selectedSavedTemplateId = templateId;
-      if (templateId === '__new__') {
+    function selectSavedTemplate(tplId) {
+      selectedSavedTemplateId = tplId;
+      if (tplId === '__new__') {
         document.getElementById('inputBanName').value = '';
         document.getElementById('inputBanReason').value = '';
         document.getElementById('inputSaveAsTemplate').checked = false;
-        document.getElementById('saveTemplateCheckboxWrap').classList.remove('hidden');
         selectStartPreset(7, 0, false);
-        renderStartSavedPicker();
+        renderSavedTemplatesPicker();
         return;
       }
 
-      const tpl = (appState.templates || []).find((t) => t.id === templateId);
+      const tpl = (appState.templates || []).find((t) => t.id === tplId);
       if (!tpl) return;
 
-      document.getElementById('inputBanName').value = tpl.name;
+      document.getElementById('inputBanName').value = tpl.name || '';
       document.getElementById('inputBanReason').value = tpl.reason || '';
       document.getElementById('inputSaveAsTemplate').checked = false;
-      document.getElementById('saveTemplateCheckboxWrap').classList.add('hidden');
 
       if (tpl.isForever) {
         selectStartPreset(0, 0, true);
       } else {
-        const totalHrs = Math.max(1, Number(tpl.durationHours) || 168);
-        const d = Math.floor(totalHrs / 24);
-        const h = totalHrs % 24;
-        selectStartPreset(d, h, false);
+        const hrs = Math.max(1, tpl.durationHours || 24);
+        selectStartPreset(Math.floor(hrs / 24), hrs % 24, false);
       }
-      renderStartSavedPicker();
+      renderSavedTemplatesPicker();
     }
 
-    async function removeSavedTemplate(templateId, event) {
+    async function deleteSavedTemplate(tplId, event) {
       if (event) event.stopPropagation();
-      const idx = (appState.templates || []).findIndex((t) => t.id === templateId);
+      const idx = (appState.templates || []).findIndex((t) => t.id === tplId);
       if (idx === -1) return;
 
       const [removed] = appState.templates.splice(idx, 1);
-      if (selectedSavedTemplateId === templateId) {
+      if (selectedSavedTemplateId === tplId) {
         selectedSavedTemplateId = '__new__';
-        document.getElementById('saveTemplateCheckboxWrap').classList.remove('hidden');
       }
-      renderStartSavedPicker();
-      showToast(`Removed saved ban: ${removed.name}`);
+      renderSavedTemplatesPicker();
+      showToast(`Removed "${removed.name}" from saved list`);
+      await persistAndSync();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. UPDATE BAN, RESET BAN & CANCEL BAN MODALS
+    // -------------------------------------------------------------------------
+    function openUpdateBanModal() {
+      const banId = document.getElementById('detailBanId').value;
+      const ban = (appState.bans || []).find((b) => b.id === banId);
+      if (!ban) return;
+
+      document.getElementById('updateBanId').value = ban.id;
+      document.getElementById('inputUpdateReason').value = ban.reason || '';
+      document.getElementById('inputUpdateAddDays').value = '0';
+      document.getElementById('inputUpdateAddHours').value = '0';
+
+      if (ban.isForever) {
+        updateBaseTotalHours = 0;
+        setUpdateForever();
+      } else {
+        const totalHours = Math.max(1, getBanTotalHours(ban));
+        updateBaseTotalHours = totalHours;
+        const d = Math.floor(totalHours / 24);
+        const h = totalHours % 24;
+        document.getElementById('inputUpdateForever').value = 'false';
+        document.getElementById('updateCustomInputsRow').classList.remove('hidden');
+        document.getElementById('updateForeverHint').classList.add('hidden');
+        document.getElementById('inputUpdateDays').value = String(d);
+        document.getElementById('inputUpdateHours').value = String(h);
+        updateForeverButtonStyle(false);
+      }
+
+      document.getElementById('modalUpdateBan').classList.remove('hidden');
+    }
+
+    function closeUpdateBanModal() {
+      document.getElementById('modalUpdateBan').classList.add('hidden');
+    }
+
+    function updateForeverButtonStyle(isForeverActive) {
+      const btn = document.getElementById('btnUpdateForever');
+      if (!btn) return;
+      btn.className = isForeverActive
+        ? 'py-2 rounded-xl text-xs font-semibold border border-[#2ea043] bg-[#2ea043]/15 text-[#2ea043] transition'
+        : 'py-2 rounded-xl text-xs font-semibold border border-[#d0d7de] dark:border-[#30363d] bg-[#f6f8fa] dark:bg-[#0d1117] hover:border-[#2ea043] transition';
+    }
+
+    function extendUpdateDuration(addDays, addHours) {
+      const curAddDays = Math.max(0, parseInt(document.getElementById('inputUpdateAddDays').value, 10) || 0);
+      const curAddHours = Math.max(0, parseInt(document.getElementById('inputUpdateAddHours').value, 10) || 0);
+      const combinedAddHours = curAddDays * 24 + curAddHours + addDays * 24 + addHours;
+
+      document.getElementById('inputUpdateAddDays').value = String(Math.floor(combinedAddHours / 24));
+      document.getElementById('inputUpdateAddHours').value = String(combinedAddHours % 24);
+      onUpdateAddManualInput();
+    }
+
+    function setUpdateForever() {
+      document.getElementById('inputUpdateForever').value = 'true';
+      document.getElementById('inputUpdateAddDays').value = '0';
+      document.getElementById('inputUpdateAddHours').value = '0';
+      document.getElementById('updateCustomInputsRow').classList.add('hidden');
+      document.getElementById('updateForeverHint').classList.remove('hidden');
+      updateForeverButtonStyle(true);
+    }
+
+    function onUpdateAddManualInput() {
+      document.getElementById('inputUpdateForever').value = 'false';
+      document.getElementById('updateCustomInputsRow').classList.remove('hidden');
+      document.getElementById('updateForeverHint').classList.add('hidden');
+      updateForeverButtonStyle(false);
+
+      const addDays = Math.max(0, parseInt(document.getElementById('inputUpdateAddDays').value, 10) || 0);
+      const addHours = Math.max(0, parseInt(document.getElementById('inputUpdateAddHours').value, 10) || 0);
+      const newTotalHours = updateBaseTotalHours + addDays * 24 + addHours;
+
+      document.getElementById('inputUpdateDays').value = String(Math.floor(newTotalHours / 24));
+      document.getElementById('inputUpdateHours').value = String(newTotalHours % 24);
+    }
+
+    function onUpdateTotalManualInput() {
+      document.getElementById('inputUpdateForever').value = 'false';
+      document.getElementById('updateCustomInputsRow').classList.remove('hidden');
+      document.getElementById('updateForeverHint').classList.add('hidden');
+      updateForeverButtonStyle(false);
+
+      const totalDays = Math.max(0, parseInt(document.getElementById('inputUpdateDays').value, 10) || 0);
+      const totalHours = Math.max(0, parseInt(document.getElementById('inputUpdateHours').value, 10) || 0);
+      updateBaseTotalHours = totalDays * 24 + totalHours;
+      document.getElementById('inputUpdateAddDays').value = '0';
+      document.getElementById('inputUpdateAddHours').value = '0';
+    }
+
+    async function handleUpdateBanSubmit(event) {
+      event.preventDefault();
+      const banId = document.getElementById('updateBanId').value;
+      const ban = (appState.bans || []).find((b) => b.id === banId);
+      if (!ban) return;
+
+      const isForever = document.getElementById('inputUpdateForever').value === 'true';
+      const days = Math.max(0, parseInt(document.getElementById('inputUpdateDays').value, 10) || 0);
+      const hours = Math.max(0, parseInt(document.getElementById('inputUpdateHours').value, 10) || 0);
+      const totalHours = isForever ? 0 : days * 24 + hours;
+
+      if (!isForever && totalHours <= 0) {
+        showToast('Please set at least 1 hour or choose Forever ∞');
+        return;
+      }
+
+      const startMs = new Date(ban.startDate).getTime();
+      const targetEndDate = isForever ? null : new Date(startMs + totalHours * MS_PER_HOUR).toISOString();
+
+      ban.isForever = isForever;
+      ban.durationHours = totalHours;
+      ban.targetEndDate = targetEndDate;
+      ban.reason = document.getElementById('inputUpdateReason').value.trim();
+
+      closeUpdateBanModal();
+      openBanDetailModal(ban.id);
+      showToast(`Updated: ${ban.name}`);
+      await persistAndSync();
+    }
+
+    function openResetConfirmModal() {
+      const banId = document.getElementById('detailBanId').value || document.getElementById('updateBanId').value;
+      const ban = (appState.bans || []).find((b) => b.id === banId);
+      if (!ban) return;
+
+      document.getElementById('resetConfirmBanName').textContent = ban.name;
+      document.getElementById('resetConfirmDuration').textContent = formatDurationSummary(
+        getBanTotalHours(ban),
+        ban.isForever
+      );
+      document.getElementById('modalResetConfirm').classList.remove('hidden');
+    }
+
+    function closeResetConfirmModal() {
+      document.getElementById('modalResetConfirm').classList.add('hidden');
+    }
+
+    async function confirmResetBan() {
+      const banId = document.getElementById('detailBanId').value || document.getElementById('updateBanId').value;
+      const ban = (appState.bans || []).find((b) => b.id === banId);
+      if (!ban) return;
+
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+
+      if (ban.startDate) {
+        if (!Array.isArray(ban.pastPeriods)) {
+          ban.pastPeriods = [];
+        }
+        ban.pastPeriods.push({
+          startDate: ban.startDate,
+          endDate: nowIso
+        });
+      }
+
+      ban.startDate = nowIso;
+      if (ban.isForever) {
+        ban.durationHours = 0;
+        ban.targetEndDate = null;
+      } else {
+        const totalHours = Math.max(1, getBanTotalHours(ban));
+        ban.durationHours = totalHours;
+        ban.targetEndDate = new Date(nowMs + totalHours * MS_PER_HOUR).toISOString();
+      }
+
+      closeResetConfirmModal();
+      closeUpdateBanModal();
+      openBanDetailModal(ban.id);
+      showToast(`Reset: ${ban.name}`);
       await persistAndSync();
     }
 
@@ -2234,21 +2417,13 @@
     // -------------------------------------------------------------------------
     // 9. SINGLE-GREEN / SINGLE-GREY 53-WEEK GITHUB CONTRIBUTION GRAPH
     // -------------------------------------------------------------------------
-    function buildBanActiveDaySet(ban) {
-      const activeSet = new Set();
-      if (!ban || !ban.startDate) return activeSet;
-
-      const start = new Date(ban.startDate);
-      if (Number.isNaN(start.getTime())) return activeSet;
-
-      const endCapMs = ban.finalEndDate
-        ? new Date(ban.finalEndDate).getTime()
-        : ban.archivedAt
-          ? new Date(ban.archivedAt).getTime()
-          : Date.now();
+    function addDateRangeToActiveSet(activeSet, startIso, endMs) {
+      if (!startIso) return;
+      const start = new Date(startIso);
+      if (Number.isNaN(start.getTime())) return;
 
       const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      const endObj = new Date(endCapMs);
+      const endObj = new Date(endMs);
       const endDay = new Date(endObj.getFullYear(), endObj.getMonth(), endObj.getDate());
 
       const cursor = new Date(startDay);
@@ -2258,6 +2433,30 @@
         cursor.setDate(cursor.getDate() + 1);
         guard++;
       }
+    }
+
+    function buildBanActiveDaySet(ban) {
+      const activeSet = new Set();
+      if (!ban) return activeSet;
+
+      if (Array.isArray(ban.pastPeriods)) {
+        ban.pastPeriods.forEach((period) => {
+          if (period && period.startDate) {
+            const pEnd = period.endDate ? new Date(period.endDate).getTime() : Date.now();
+            addDateRangeToActiveSet(activeSet, period.startDate, pEnd);
+          }
+        });
+      }
+
+      if (ban.startDate) {
+        const endCapMs = ban.finalEndDate
+          ? new Date(ban.finalEndDate).getTime()
+          : ban.archivedAt
+            ? new Date(ban.archivedAt).getTime()
+            : Date.now();
+        addDateRangeToActiveSet(activeSet, ban.startDate, endCapMs);
+      }
+
       return activeSet;
     }
 
